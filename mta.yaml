@@ -1,0 +1,133 @@
+
+_schema-version: '3.3.0'
+ID: PurchaseRequisition
+description: A simple CAP project.
+version: 1.0.0
+
+modules:
+  - name: PurchaseRequisition-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: PurchaseRequisition-auth
+      - name: PurchaseRequisition-db
+      - name: PurchaseRequisition-connectivity
+      - name: PurchaseRequisition-destination
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+
+  - name: PurchaseRequisition-approuter
+    type: approuter.nodejs
+    path: approuter
+    requires:
+      - name: PurchaseRequisition-destination
+      - name: PurchaseRequisition-repo-runtime
+      - name: PurchaseRequisition-auth       # recommended so approuter can do auth
+    parameters:
+      memory: 256M
+      buildpack: nodejs_buildpack
+
+  - name: PurchaseRequisition-db-deployer
+    type: hdb
+    path: gen/db
+    requires:
+      - name: PurchaseRequisition-db
+    parameters:
+      buildpack: nodejs_buildpack
+
+  - name: nsinvoice
+    type: html5
+    path: app/invoice
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms: [ ]
+
+  - name: PurchaseRequisition-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: PurchaseRequisition-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: nsinvoice
+          artifacts:
+            - nsinvoice.zip
+          target-path: resources/
+
+resources:
+  - name: PurchaseRequisition-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      path: ./xs-security.json
+      service: xsuaa
+      service-plan: application
+      config:
+        tenant-mode: dedicated
+        xsappname: PurchaseRequisition-${space}
+
+  - name: PurchaseRequisition-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+
+  - name: PurchaseRequisition-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+
+  - name: PurchaseRequisition-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+          existing_destinations_policy: update
+
+  - name: PurchaseRequisition-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+      service-name: PurchaseRequisition-html5-service   # optional but useful
+
+  - name: PurchaseRequisition-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

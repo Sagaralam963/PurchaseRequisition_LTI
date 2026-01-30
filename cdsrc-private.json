@@ -1,0 +1,11 @@
+{
+    "requires": {
+        "API_PURCHASEREQ_PROCESS_SRV": {
+            "kind": "odata-v2",
+            "model": "srv/external/API_PURCHASEREQ_PROCESS_SRV",
+            "credentials": {
+                "destination": "S09_CPChem"
+            }
+        }
+    }
+}

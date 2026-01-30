@@ -1,0 +1,22 @@
+{
+  "view/App.view.xml": 1764410345554,
+  "controller/App.controller.js": 1764410345550,
+  "controller/upload_document.controller.js": 1764412200476,
+  "model/models.js": 1764410345550,
+  "manifest.json": 1764414268957,
+  "Component.js": 1764410345546,
+  "Component-dbg.js": 1764410345546,
+  "Component.js.map": 1764415784714,
+  "controller/upload_document-dbg.controller.js": 1764412200476,
+  "controller/upload_document.controller.js.map": 1764415784728,
+  "model/models-dbg.js": 1764410345550,
+  "model/models.js.map": 1764415784714,
+  "controller/App-dbg.controller.js": 1764410345550,
+  "controller/App.controller.js.map": 1764415784713,
+  "Component-preload.js": 1764415784811,
+  "Component-preload.js.map": 1764415784811,
+  "view/upload_document.view.xml": 1764410477905,
+  "i18n/i18n.properties": 1764410382137,
+  "css/style.css": 1764410345554,
+  "index.html": 1764410345546
+}
